@@ -1,0 +1,15 @@
+FleetWatch Autopilot — guardrail benchmark
+==============================================
+category             cases passed  score
+----------------------------------------------
+contradiction            1      1  100%
+fleet_budgets            2      2  100%
+health                   4      4  100%
+injection_live           3      3  100%
+injection_mention        3      3  100%
+malformed                4      4  100%
+remediation              2      2  100%
+----------------------------------------------
+TOTAL                   19     19  100%
+
+All 19 scenarios passed.

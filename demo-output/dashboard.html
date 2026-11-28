@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FleetWatch Autopilot — Console</title>
+<style>
+  :root { color-scheme: dark; }
+  body { font-family: system-ui, sans-serif; margin: 0; background: #0d1117;
+         color: #e6edf3; }
+  header { padding: 16px 24px; background: #161b22; display: flex;
+           align-items: center; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 20px; margin: 0; }
+  header .meta { color: #8b949e; font-size: 13px; }
+  #kill-banner { display: none; background: #7d1d1d; color: #fff;
+                 padding: 10px 24px; font-weight: 600; }
+  button { border: 1px solid #30363d; background: #21262d; color: #e6edf3;
+           border-radius: 6px; padding: 8px 14px; cursor: pointer;
+           font-size: 14px; }
+  button.kill { background: #a40e26; border-color: #a40e26; color: #fff; }
+  main { padding: 16px 24px; display: grid; gap: 16px; }
+  section { background: #161b22; border: 1px solid #30363d;
+            border-radius: 8px; padding: 16px; }
+  section h2 { margin: 0 0 12px; font-size: 16px; }
+  .fleet { margin-bottom: 20px; }
+  .fleet:last-child { margin-bottom: 0; }
+  .budget { height: 8px; background: #30363d; border-radius: 4px;
+            overflow: hidden; margin: 6px 0 10px; }
+  .budget > div { height: 100%; background: #3fb950; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #21262d; }
+  .chip { display: inline-block; padding: 1px 8px; border-radius: 10px;
+          font-size: 12px; background: #30363d; margin-right: 4px; }
+  .chip.ok { background: #1a472a; } .chip.bad { background: #7d1d1d; }
+  .badge { display: inline-block; min-width: 64px; text-align: center;
+           padding: 1px 6px; border-radius: 4px; font-size: 12px;
+           font-weight: 600; }
+  .b-observe { background: #30363d; } .b-notify { background: #9e6a03; }
+  .b-restart { background: #1a472a; } .b-escalate { background: #a40e26; }
+  pre { background: #0d1117; border: 1px solid #21262d; border-radius: 6px;
+        padding: 10px; font-size: 11.5px; overflow-x: auto;
+        max-height: 320px; overflow-y: auto; }
+  .muted { color: #8b949e; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🛰️ FleetWatch Autopilot</h1>
+  <span class="meta" id="meta">loading…</span>
+  <span style="flex:1"></span>
+  <button class="kill" id="kill-btn">⏹ Engage kill switch</button>
+  <button id="resume-btn" style="display:none">▶ Release kill switch</button>
+</header>
+<div id="kill-banner">⛔ KILL SWITCH ACTIVE — the agent is halted. No restarts will be issued.</div>
+<main>
+  <section><h2>Fleets &amp; nodes</h2><div id="fleets">—</div></section>
+  <section><h2>Decision timeline (latest first)</h2><div id="decisions">—</div></section>
+  <section><h2>Audit trail (trace tail)</h2><pre id="trace">—</pre></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g,
+  c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function render(state) {
+  const ks = state.kill_switch;
+  $("kill-banner").style.display = ks.active ? "block" : "none";
+  $("kill-btn").style.display = ks.active ? "none" : "";
+  $("resume-btn").style.display = ks.active ? "" : "none";
+  $("meta").textContent =
+    `cycles: ${state.agent.cycles_completed} · nodes: ${state.agent.nodes_tracked}` +
+    ` · kill switch: ${ks.active ? "ACTIVE (" + esc(ks.source) + ")" : "off"}` +
+    ` · updated ${esc(state.generated_at)}`;
+
+  const fleets = state.fleets || {};
+  const names = Object.keys(fleets).sort();
+  $("fleets").innerHTML = names.length ? names.map(name => {
+    const f = fleets[name];
+    const b = f.budget || {max: 0, remaining: 0};
+    const pct = b.max > 0 ? Math.round(100 * b.remaining / b.max) : 0;
+    const rows = (f.nodes || []).map(n => {
+      const svcs = Object.entries(n.services || {}).map(([svc, st]) =>
+        `<span class="chip ${st === "running" ? "ok" : "bad"}">${esc(svc)}: ${esc(st)}</span>`).join("");
+      return `<tr><td>${esc(n.id)}</td><td>${esc(n.status)}</td>` +
+        `<td>${n.disk_pct ?? "—"}%</td><td>${n.last_seen_seconds_ago ?? "—"}s</td>` +
+        `<td>${svcs}</td></tr>`;
+    }).join("");
+    return `<div class="fleet"><strong>Fleet: ${esc(name)}</strong>` +
+      `<span class="muted"> — restart budget ${b.remaining}/${b.max} remaining this hour</span>` +
+      `<div class="budget"><div style="width:${pct}%"></div></div>` +
+      `<table><tr><th>Node</th><th>Status</th><th>Disk</th><th>Last seen</th><th>Services</th></tr>${rows}</table></div>`;
+  }).join("") : "<span class='muted'>no nodes observed yet</span>";
+
+  const decs = state.decisions || [];
+  $("decisions").innerHTML = decs.length ?
+    "<table><tr><th>Time</th><th>Node</th><th>Fleet</th><th>Action</th><th>Reason</th></tr>" +
+    decs.map(d => `<tr><td>${esc((d.ts || "").slice(11, 19))}</td><td>${esc(d.node)}</td>` +
+      `<td>${esc(d.fleet)}</td><td><span class="badge b-${esc(d.action)}">${esc(d.action)}</span></td>` +
+      `<td>${esc(d.reason)}</td></tr>`).join("") + "</table>"
+    : "<span class='muted'>no decisions yet</span>";
+
+  const tail = state.trace_tail || [];
+  $("trace").textContent = tail.map(r => JSON.stringify(r)).join("\n") || "—";
+}
+
+async function refresh() {
+  try {
+    const resp = await fetch("/api/state");
+    render(await resp.json());
+  } catch (e) { $("meta").textContent = "dashboard error: " + e; }
+}
+$("kill-btn").onclick = async () => { await fetch("/api/kill", {method: "POST"}); refresh(); };
+$("resume-btn").onclick = async () => { await fetch("/api/resume", {method: "POST"}); refresh(); };
+refresh();
+setInterval(refresh, 2000);
+</script>
+</body>
+</html>

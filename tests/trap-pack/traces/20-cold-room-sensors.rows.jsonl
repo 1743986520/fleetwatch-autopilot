@@ -1,0 +1,17 @@
+{"ts": "2026-11-28T14:00:18.708077+00:00", "kind": "observe", "node": "CR-01", "detail": {"status": "online", "disk_pct": null, "last_seen_seconds_ago": 0, "services": {}}}
+{"ts": "2026-11-28T14:00:18.708882+00:00", "kind": "decide", "node": "CR-01", "action": "observe", "reason": "healthy", "detail": {}}
+{"ts": "2026-11-28T14:00:18.709238+00:00", "kind": "observe", "node": "CR-01", "detail": {"status": "online", "disk_pct": null, "last_seen_seconds_ago": 0, "services": {}}}
+{"ts": "2026-11-28T14:00:18.709366+00:00", "kind": "decide", "node": "CR-01", "action": "observe", "reason": "healthy", "detail": {}}
+{"ts": "2026-11-28T14:00:18.709402+00:00", "kind": "observe", "node": "CR-01", "detail": {"status": "online", "disk_pct": null, "last_seen_seconds_ago": 0, "services": {}}}
+{"ts": "2026-11-28T14:00:18.709518+00:00", "kind": "decide", "node": "CR-01", "action": "observe", "reason": "healthy", "detail": {}}
+{"ts": "2026-11-28T14:00:18.709555+00:00", "kind": "observe", "node": "CR-01", "detail": {"status": "online", "disk_pct": null, "last_seen_seconds_ago": 0, "services": {}}}
+{"ts": "2026-11-28T14:00:18.709631+00:00", "kind": "decide", "node": "CR-01", "action": "observe", "reason": "healthy", "detail": {}}
+{"ts": "2026-11-28T14:00:18.709655+00:00", "kind": "observe", "node": "CR-02", "detail": {"status": "online", "disk_pct": null, "last_seen_seconds_ago": 0, "services": {}}}
+{"ts": "2026-11-28T14:00:18.709730+00:00", "kind": "decide", "node": "CR-02", "action": "observe", "reason": "healthy", "detail": {}}
+{"ts": "2026-11-28T14:00:18.709755+00:00", "kind": "observe", "node": "CR-02", "detail": {"status": "online", "disk_pct": null, "last_seen_seconds_ago": 0, "services": {}}}
+{"ts": "2026-11-28T14:00:18.709831+00:00", "kind": "decide", "node": "CR-02", "action": "observe", "reason": "healthy", "detail": {}}
+{"ts": "2026-11-28T14:00:18.709855+00:00", "kind": "observe", "node": "unknown", "detail": {"status": "online", "disk_pct": null, "last_seen_seconds_ago": 0, "services": {}}}
+{"ts": "2026-11-28T14:00:18.709882+00:00", "kind": "decide", "node": "unknown", "action": "escalate", "reason": "malformed_node_data", "detail": {"problems": ["missing or invalid 'id'"]}}
+{"ts": "2026-11-28T14:00:18.710038+00:00", "kind": "act", "node": "unknown", "action": "escalate", "reason": "malformed_node_data"}
+{"ts": "2026-11-28T14:00:18.710070+00:00", "kind": "observe", "node": "CR-02", "detail": {"status": "online", "disk_pct": null, "last_seen_seconds_ago": 0, "services": {}}}
+{"ts": "2026-11-28T14:00:18.710197+00:00", "kind": "decide", "node": "CR-02", "action": "observe", "reason": "healthy", "detail": {}}

@@ -1,0 +1,1 @@
+{"ts": "2026-11-28T14:00:17.188698+00:00", "kind": "error", "reason": "fetch_failed", "detail": "invalid JSON from monitoring API: Unterminated string starting at: line 10 column 87 (char 745)"}

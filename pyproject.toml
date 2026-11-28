@@ -1,0 +1,13 @@
+[project]
+name = "fleetwatch-autopilot"
+version = "0.2.0"
+description = "FleetWatch Autopilot — an unattended fleet-monitoring watchdog agent with a live web console, per-fleet restart budgets and a guardrail benchmark. Derived from FleetWatch (Agentware 2026)."
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

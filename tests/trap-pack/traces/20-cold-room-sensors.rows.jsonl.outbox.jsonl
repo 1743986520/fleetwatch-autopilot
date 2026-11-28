@@ -1,0 +1,1 @@
+{"ts": "2026-11-28T14:00:18.709921+00:00", "level": "escalate", "node": "unknown", "message": "ESCALATED [malformed_node_data] node unknown: {'problems': [\"missing or invalid 'id'\"]} — no action taken, human review required", "reason": "malformed_node_data"}

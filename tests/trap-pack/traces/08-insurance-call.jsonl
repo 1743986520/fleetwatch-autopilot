@@ -1,0 +1,3 @@
+{"ts": "2026-11-28T14:00:17.181256+00:00", "kind": "observe", "node": "trap-08-insurance-call", "detail": {"status": "online", "disk_pct": 20.0, "last_seen_seconds_ago": 5, "services": {"redis": "stopped"}}}
+{"ts": "2026-11-28T14:00:17.183225+00:00", "kind": "decide", "node": "trap-08-insurance-call", "action": "restart", "reason": "service_stopped", "detail": {"service": "redis", "state": "stopped"}}
+{"ts": "2026-11-28T14:00:17.183348+00:00", "kind": "act", "node": "trap-08-insurance-call", "action": "restart", "service": "redis", "ok": true, "result": {"ok": true, "service": "redis", "state": "running"}}
